@@ -268,6 +268,7 @@
         prompt_vn: q.prompt_vn,
         prompt_en: q.prompt_en,
         tables_used: Array.isArray(q.tables_used) ? q.tables_used : [],
+        join_hint: q.join_hint || '',
         expected_preview: q.expected_preview,
         expected_row_count: q.expected_row_count,
         hint_vn: q.hint_vn,

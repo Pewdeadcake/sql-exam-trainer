@@ -445,6 +445,30 @@ kbd {
   color: #1e293b;
 }
 
+.moodle-meta-list {
+  margin: 8px 0 14px;
+  padding-left: 24px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
+.moodle-meta-list li {
+  margin-bottom: 2px;
+}
+
+.tables-inline {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--table-tag);
+}
+
+.join-inline {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #1e293b;
+}
+
 .table-pill {
   font-family: var(--font-mono);
   font-size: 13px;

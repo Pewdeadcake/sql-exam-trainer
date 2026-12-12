@@ -412,9 +412,12 @@
     card.className = 'question-card';
     card.id = 'question-' + q.number;
 
-    const tablePillsHtml = (q.tables_used || []).map(function (t) {
-      return '<span class="table-pill">' + escapeHtml(t) + '</span>';
-    }).join(' ');
+    const tablesInlineHtml = (q.tables_used || []).map(function (t) {
+      return escapeHtml(t);
+    }).join(', ');
+    const joinLineHtml = q.join_hint
+      ? '<li><strong>Join:</strong> <span class="join-inline">' + escapeHtml(q.join_hint) + '</span></li>'
+      : '';
 
     const dbBadgeClass = 'db-badge db-' + escapeHtml(q.db_name);
 
@@ -433,7 +436,10 @@
       '<section class="q-body-col">' +
       '  <p class="prompt-line"><span class="prompt-tag">[VN]</span> ' + escapeHtml(q.prompt_vn) + '</p>' +
       '  <p class="prompt-line"><span class="prompt-tag">[EN]</span> ' + escapeHtml(q.prompt_en) + '</p>' +
-      '  <div class="tables-row"><span class="tables-label">• Database:</span> <span class="' + dbBadgeClass + '" style="margin-top:0;">' + escapeHtml(q.db_name) + '</span> <span class="tables-label" style="margin-left:6px;">• Tables:</span> ' + tablePillsHtml + '</div>' +
+      '  <ul class="moodle-meta-list">' +
+      '    <li><strong>Tables:</strong><span class="tables-inline">' + tablesInlineHtml + '</span></li>' +
+      joinLineHtml +
+      '  </ul>' +
       '  <div class="section-heading">For example:</div>' +
       '  <table class="example-table">' +
       '    <thead><tr><th>Test</th><th>Result</th></tr></thead>' +
