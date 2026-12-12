@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Exam Trainer — 15 Câu • 45 Phút • AdventureWorks (.bak)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SQL</div>
+        <div>
+          <h1 class="brand-title">FTU • DBMS — Luyện thi SQL (15 câu • 45 phút)</h1>
+          <p class="brand-sub" id="bank-info">Ngân hàng câu hỏi AdventureWorks: đang tải...</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="stat-pill" title="Tổng điểm tích lũy theo thang 15 (có trừ penalty 33.3% mỗi lần Check sai)">
+          <span class="stat-label">Điểm:</span>
+          <strong id="score-display">0.00 / 15.00</strong>
+        </div>
+        <div class="stat-pill" id="timer-pill" title="Thời gian làm bài tối đa 45 phút">
+          <span class="stat-label">Còn lại:</span>
+          <strong id="timer-display">45:00</strong>
+        </div>
+        <select id="db-select" class="topic-select" aria-label="Lọc theo Database">
+          <option value="ALL">Tất cả 3 DB (.bak)</option>
+          <option value="AdventureWorksDW2019">DB: AdventureWorksDW2019</option>
+          <option value="adventureworks">DB: adventureworks (SalesLT)</option>
+          <option value="AdventureWorksDW2020">DB: AdventureWorksDW2020</option>
+        </select>
+        <select id="topic-select" class="topic-select" aria-label="Lọc theo chủ đề">
+          <option value="ALL">Tất cả chủ đề (36% JOIN)</option>
+          <option value="JOIN_ALL">★ Tất cả chủ đề JOIN</option>
+        </select>
+        <button id="btn-new-exam" class="btn btn-primary" type="button">↻ Đề mới (15 câu)</button>
+        <button id="btn-schema" class="btn btn-outline" type="button">🗄️ Schema &amp; Dữ liệu mẫu</button>
+      </div>
+    </div>
+
+    <nav class="quiz-nav" aria-label="Điều hướng 15 câu hỏi">
+      <div class="quiz-nav-inner">
+        <span class="quiz-nav-label">Quiz navigation:</span>
+        <div id="nav-pills" class="nav-pills"></div>
+        <button id="btn-nav-submit" class="btn btn-submit-sm" type="button">✔ Nộp bài</button>
+        <span class="shortcut-hint">Mẹo: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> để Check nhanh</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="loading-banner" class="loading-banner">Đang tải bộ đề 15 câu ngẫu nhiên từ ngân hàng 500 câu hỏi...</div>
+    <div id="questions-container" class="questions-list"></div>
+
+    <section id="submit-bar" class="submit-bar hidden">
+      <div class="submit-bar-info">
+        <strong id="checked-progress">Đã check: 0 / 15 câu</strong>
+        <span>Nút <code>▶ Chạy thử</code> không bị trừ điểm. Mỗi lần <code>Check</code> sai trừ penalty <code>33.3%</code> (tối đa 3 lần).</span>
+      </div>
+      <button id="btn-submit-exam" class="btn btn-submit-lg" type="button">✔ Nộp bài &amp; Xem điểm (Submit)</button>
+    </section>
+
+    <section id="summary-card" class="summary-card hidden">
+      <div class="summary-header">
+        <div>
+          <h2 id="summary-title">Kết quả bài thi SQL</h2>
+          <p id="summary-subtitle" class="summary-sub"></p>
+        </div>
+        <button id="btn-summary-new" class="btn btn-primary" type="button">↻ Tạo bộ đề 15 câu mới để làm lại</button>
+      </div>
+      <div id="summary-body" class="summary-body"></div>
+    </section>
+  </main>
+
+  <!-- In-page Submit Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <h3 id="confirm-modal-title">Xác nhận nộp bài?</h3>
+      <p id="confirm-modal-text"></p>
+      <div class="modal-actions">
+        <button id="btn-cancel-submit" class="btn btn-outline" type="button">Tiếp tục làm bài</button>
+        <button id="btn-confirm-submit" class="btn btn-submit-lg" type="button">Xác nhận nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schema & Sample Data Slide-over Drawer -->
+  <div id="schema-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="schema-drawer" class="schema-drawer hidden" aria-label="Cấu trúc bảng dữ liệu">
+    <div class="drawer-header">
+      <div>
+        <h2>Database Schema (3 bộ .bak)</h2>
+        <p class="drawer-sub">Ghi chú: <code>adventureworks</code> dùng gạch dưới <code>SalesLT_Product</code>; <code>DW2019/DW2020</code> bỏ prefix <code>dbo.</code></p>
+      </div>
+      <button id="btn-close-schema" class="btn-icon" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <div id="schema-db-tabs" class="schema-db-tabs"></div>
+    <div id="schema-tabs" class="schema-tabs"></div>
+    <div id="schema-content" class="schema-content"></div>
+  </aside>
+
+  <script src="./sql-wasm.js"></script>
+  <script src="./sql-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
