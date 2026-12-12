@@ -1058,6 +1058,18 @@ kbd {
 .key-pk { background: #fef3c7; color: #92400e; }
 .key-fk { background: #dbeafe; color: #1e40af; }
 
+.love-banner {
+  background: linear-gradient(90deg, #fff1f2, #fce7f3, #fff1f2);
+  border: 1.5px solid #f472b6;
+  color: #be185d;
+  border-radius: 8px;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
 .hidden {
   display: none !important;
 }

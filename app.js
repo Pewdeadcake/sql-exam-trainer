@@ -268,6 +268,7 @@
       ' (quy đổi thang 10: ' + scale10.toFixed(2) + '/10)';
 
     els.summaryBody.innerHTML =
+      '<div class="love-banner">💖 mchang của tớ giỏi lớm, tớ iu cậuuu 💖</div>' +
       '<div class="summary-kpis">' +
       '  <div class="kpi-box highlight">' +
       '    <div class="kpi-label">Tổng điểm (Thang ' + totalQuestions + ')</div>' +
@@ -622,7 +623,7 @@
     els.btnSubmitExam.disabled = false;
     els.btnNavSubmit.disabled = false;
     els.loadingBanner.classList.remove('hidden');
-    els.loadingBanner.textContent = 'Đang tải bộ đề 15 câu ngẫu nhiên từ ngân hàng 500 câu hỏi...';
+    els.loadingBanner.textContent = 'Đang tải bộ đề 15 câu ngẫu nhiên từ ngân hàng 3.600 câu hỏi...';
     els.questionsContainer.innerHTML = '';
     els.navPills.innerHTML = '';
 

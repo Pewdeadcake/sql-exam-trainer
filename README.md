@@ -3,11 +3,11 @@
 Ứng dụng luyện thi SQL theo phong cách Moodle CodeRunner chạy **100% trực tiếp trên trình duyệt** bằng SQLite WebAssembly (`sql.js`) — không cần backend server.
 
 ## Tính năng chính
-- **Ngân hàng 500 câu hỏi SQL** xây dựng trên 3 database chuẩn hóa từ bộ AdventureWorks `.bak`:
-  - `AdventureWorksDW2019` (220 câu • 44%)
-  - `adventureworks` (`SalesLT_*` • 215 câu • 43%)
-  - `AdventureWorksDW2020` (gồm `DimEmployeeSalesTerritory` • 65 câu • 13%)
-  - **Tỉ trọng JOIN 36%** (`INNER JOIN`, `Multi-Table JOIN`, `LEFT JOIN`, `SELF JOIN`).
+- **Ngân hàng 3.600 câu hỏi SQL** xây dựng trên 3 database chuẩn hóa từ bộ AdventureWorks `.bak`:
+  - `AdventureWorksDW2019` (1.580 câu • 43.9%)
+  - `adventureworks` (`SalesLT_*` • 1.550 câu • 43.1%)
+  - `AdventureWorksDW2020` (gồm `DimEmployeeSalesTerritory` • 470 câu • 13.1%)
+  - **Tỉ trọng JOIN 36.0%** (1.296 câu `INNER JOIN`, `Multi-Table JOIN`, `LEFT JOIN`, `SELF JOIN`).
 - **Chế độ thi 15 câu • 45 phút**:
   - Mỗi lần tải lại hoặc nhấn **Đề mới** bốc ngẫu nhiên 15 câu cân đối 3 database và đa dạng chủ đề.
   - Đếm ngược `45:00` (tự động nộp bài khi hết giờ).
