@@ -37,7 +37,6 @@
           <option value="JOIN_ALL">★ Tất cả chủ đề JOIN</option>
         </select>
         <button id="btn-new-exam" class="btn btn-primary" type="button">↻ Đề mới (15 câu)</button>
-        <button id="btn-schema" class="btn btn-outline" type="button">🗄️ Schema &amp; Dữ liệu mẫu</button>
       </div>
     </div>
 
@@ -86,21 +85,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Schema & Sample Data Slide-over Drawer -->
-  <div id="schema-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="schema-drawer" class="schema-drawer hidden" aria-label="Cấu trúc bảng dữ liệu">
-    <div class="drawer-header">
-      <div>
-        <h2>Database Schema (3 bộ .bak)</h2>
-        <p class="drawer-sub">Ghi chú: <code>adventureworks</code> dùng gạch dưới <code>SalesLT_Product</code>; <code>DW2019/DW2020</code> bỏ prefix <code>dbo.</code></p>
-      </div>
-      <button id="btn-close-schema" class="btn-icon" type="button" aria-label="Đóng">✕</button>
-    </div>
-    <div id="schema-db-tabs" class="schema-db-tabs"></div>
-    <div id="schema-tabs" class="schema-tabs"></div>
-    <div id="schema-content" class="schema-content"></div>
-  </aside>
 
   <script src="./sql-wasm.js"></script>
   <script src="./sql-engine.js"></script>

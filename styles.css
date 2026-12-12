@@ -453,12 +453,7 @@ kbd {
   border: 1px solid #f0d7de;
   border-radius: 4px;
   padding: 1px 7px;
-  cursor: pointer;
-}
-
-.table-pill:hover {
-  background: #f5e3e8;
-  text-decoration: underline;
+  display: inline-block;
 }
 
 .section-heading {

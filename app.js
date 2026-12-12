@@ -22,9 +22,6 @@
     questions: [],
     results: {}, // qid -> { passed, attempts, wrongChecks, mark }
     submitted: false,
-    schemasByDb: null,
-    activeSchemaDb: 'AdventureWorksDW2019',
-    activeSchemaTable: null,
     remainingSeconds: EXAM_DURATION_SEC,
     timerInterval: null,
     examRequestSeq: 0
@@ -38,7 +35,6 @@
     dbSelect: document.getElementById('db-select'),
     topicSelect: document.getElementById('topic-select'),
     btnNewExam: document.getElementById('btn-new-exam'),
-    btnSchema: document.getElementById('btn-schema'),
     btnNavSubmit: document.getElementById('btn-nav-submit'),
     navPills: document.getElementById('nav-pills'),
     loadingBanner: document.getElementById('loading-banner'),
@@ -54,13 +50,7 @@
     confirmModal: document.getElementById('confirm-modal'),
     confirmModalText: document.getElementById('confirm-modal-text'),
     btnCancelSubmit: document.getElementById('btn-cancel-submit'),
-    btnConfirmSubmit: document.getElementById('btn-confirm-submit'),
-    schemaBackdrop: document.getElementById('schema-backdrop'),
-    schemaDrawer: document.getElementById('schema-drawer'),
-    btnCloseSchema: document.getElementById('btn-close-schema'),
-    schemaDbTabs: document.getElementById('schema-db-tabs'),
-    schemaTabs: document.getElementById('schema-tabs'),
-    schemaContent: document.getElementById('schema-content')
+    btnConfirmSubmit: document.getElementById('btn-confirm-submit')
   };
 
   function calcPenaltyPct(wrongChecks) {
@@ -422,7 +412,7 @@
     card.id = 'question-' + q.number;
 
     const tablePillsHtml = (q.tables_used || []).map(function (t) {
-      return '<button type="button" class="table-pill" data-table="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+      return '<span class="table-pill">' + escapeHtml(t) + '</span>';
     }).join(' ');
 
     const dbBadgeClass = 'db-badge db-' + escapeHtml(q.db_name);
@@ -507,12 +497,6 @@
         e.preventDefault();
         btnCheck.click();
       }
-    });
-
-    card.querySelectorAll('.table-pill').forEach(function (pill) {
-      pill.addEventListener('click', function () {
-        openSchemaDrawer(q.db_name, pill.getAttribute('data-table'));
-      });
     });
 
     btnHint.addEventListener('click', function () {
@@ -696,99 +680,6 @@
     }
   }
 
-  async function ensureSchemaLoaded() {
-    if (state.schemasByDb) return state.schemasByDb;
-    state.schemasByDb = await window.SqlExamEngine.getSchemas();
-    return state.schemasByDb;
-  }
-
-  function renderSchemaDbAndTable(dbName, tableName) {
-    if (!state.schemasByDb) return;
-    const dbNames = Object.keys(state.schemasByDb);
-    const activeDb = state.schemasByDb[dbName] ? dbName : dbNames[0];
-    state.activeSchemaDb = activeDb;
-
-    els.schemaDbTabs.innerHTML = dbNames.map(function (dn) {
-      const cls = dn === activeDb ? 'schema-db-tab active' : 'schema-db-tab';
-      const count = (state.schemasByDb[dn] || []).length;
-      return '<button type="button" class="' + cls + '" data-db="' + escapeHtml(dn) + '">' +
-        escapeHtml(dn) + ' (' + count + ' bảng)</button>';
-    }).join('');
-
-    els.schemaDbTabs.querySelectorAll('.schema-db-tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        renderSchemaDbAndTable(btn.getAttribute('data-db'), null);
-      });
-    });
-
-    const tables = state.schemasByDb[activeDb] || [];
-    if (tables.length === 0) {
-      els.schemaTabs.innerHTML = '';
-      els.schemaContent.innerHTML = '<p>Không có bảng nào.</p>';
-      return;
-    }
-
-    const tbl = tables.find(function (t) { return t.name === tableName; }) || tables[0];
-    state.activeSchemaTable = tbl.name;
-
-    els.schemaTabs.innerHTML = tables.map(function (t) {
-      const cls = t.name === tbl.name ? 'schema-tab active' : 'schema-tab';
-      return '<button type="button" class="' + cls + '" data-tbl="' + escapeHtml(t.name) + '">' +
-        escapeHtml(t.name) + ' (' + t.row_count + ')</button>';
-    }).join('');
-
-    els.schemaTabs.querySelectorAll('.schema-tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        renderSchemaDbAndTable(activeDb, btn.getAttribute('data-tbl'));
-      });
-    });
-
-    const colsRows = tbl.columns.map(function (c) {
-      const badges = [];
-      if (c.pk) badges.push('<span class="key-badge key-pk">PK</span>');
-      if (c.fk) badges.push('<span class="key-badge key-fk">FK → ' + escapeHtml(c.fk) + '</span>');
-      return '<tr><td><code>' + escapeHtml(c.name) + '</code></td><td>' + escapeHtml(c.type) +
-        '</td><td>' + (c.notnull ? 'NOT NULL' : 'NULL') + '</td><td>' + badges.join(' ') + '</td></tr>';
-    }).join('');
-
-    const sampleHead = (tbl.sample_columns || []).map(function (c) {
-      return '<th>' + escapeHtml(c) + '</th>';
-    }).join('');
-    const sampleBody = (tbl.sample_rows || []).map(function (row) {
-      const cells = (tbl.sample_columns || []).map(function (c) {
-        const val = row[c] === null || row[c] === undefined ? '<em>NULL</em>' : escapeHtml(row[c]);
-        return '<td>' + val + '</td>';
-      }).join('');
-      return '<tr>' + cells + '</tr>';
-    }).join('');
-
-    els.schemaContent.innerHTML =
-      '<h3 style="margin:0 0 8px;">[' + escapeHtml(activeDb) + '] Bảng <code>' + escapeHtml(tbl.name) + '</code> (' + tbl.row_count + ' dòng)</h3>' +
-      '<table class="schema-data-table"><thead><tr><th>Cột</th><th>Kiểu</th><th>Null</th><th>Khóa</th></tr></thead><tbody>' +
-      colsRows + '</tbody></table>' +
-      '<h4 style="margin:12px 0 6px;">Dữ liệu mẫu (5 dòng đầu)</h4>' +
-      '<div style="overflow-x:auto;"><table class="schema-data-table"><thead><tr>' + sampleHead + '</tr></thead><tbody>' +
-      sampleBody + '</tbody></table></div>';
-  }
-
-  async function openSchemaDrawer(initialDb, initialTable) {
-    els.schemaBackdrop.classList.remove('hidden');
-    els.schemaDrawer.classList.remove('hidden');
-    els.schemaContent.innerHTML = '<p>Đang tải schema 3 database...</p>';
-    try {
-      const schemas = await ensureSchemaLoaded();
-      const targetDb = initialDb || state.activeSchemaDb || Object.keys(schemas)[0];
-      renderSchemaDbAndTable(targetDb, initialTable || null);
-    } catch (err) {
-      els.schemaContent.innerHTML = '<p>Lỗi tải schema: ' + escapeHtml(err.message) + '</p>';
-    }
-  }
-
-  function closeSchemaDrawer() {
-    els.schemaBackdrop.classList.add('hidden');
-    els.schemaDrawer.classList.add('hidden');
-  }
-
   els.btnNewExam.addEventListener('click', loadExam);
   els.btnSummaryNew.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -804,9 +695,6 @@
   });
   els.dbSelect.addEventListener('change', loadExam);
   els.topicSelect.addEventListener('change', loadExam);
-  els.btnSchema.addEventListener('click', function () { openSchemaDrawer(null, null); });
-  els.btnCloseSchema.addEventListener('click', closeSchemaDrawer);
-  els.schemaBackdrop.addEventListener('click', closeSchemaDrawer);
 
   loadExam();
 })();
