@@ -253,7 +253,7 @@
     document.querySelectorAll('.sql-textarea').forEach(function (ta) {
       ta.readOnly = true;
     });
-    document.querySelectorAll('.btn-check, .btn-run, .btn-clear').forEach(function (btn) {
+    document.querySelectorAll('.btn-check, .btn-clear').forEach(function (btn) {
       btn.disabled = true;
     });
     els.btnSubmitExam.disabled = true;
@@ -455,7 +455,6 @@
       '  </div>' +
       '  <div class="q-actions">' +
       '    <button type="button" class="btn btn-primary btn-check">Check</button>' +
-      '    <button type="button" class="btn btn-secondary btn-run">▶ Chạy thử</button>' +
       '    <button type="button" class="btn btn-ghost btn-hint">💡 Gợi ý</button>' +
       '    <button type="button" class="btn btn-ghost btn-solution">📖 Xem đáp án mẫu</button>' +
       '    <button type="button" class="btn btn-ghost btn-clear">Xóa</button>' +
@@ -476,7 +475,6 @@
     const highlightEl = card.querySelector('.sql-highlight');
     const gutterEl = card.querySelector('.sql-gutter');
     const btnCheck = card.querySelector('.btn-check');
-    const btnRun = card.querySelector('.btn-run');
     const btnHint = card.querySelector('.btn-hint');
     const btnSolution = card.querySelector('.btn-solution');
     const btnClear = card.querySelector('.btn-clear');
@@ -527,25 +525,6 @@
       syncEditor(textarea, highlightEl, gutterEl);
       resultPanel.classList.add('hidden');
       textarea.focus();
-    });
-
-    btnRun.addEventListener('click', async function () {
-      if (state.submitted) return;
-      btnRun.disabled = true;
-      btnRun.textContent = 'Đang chạy...';
-      try {
-        const data = await window.SqlExamEngine.runReadonly(q.db_name, textarea.value);
-        renderResultPanel(resultPanel, data, true, 0);
-      } catch (err) {
-        renderResultPanel(resultPanel, {
-          ok: false,
-          summary_vn: 'Lỗi chạy truy vấn SQL trên trình duyệt.',
-          diagnostics: [err.message]
-        }, true, 0);
-      } finally {
-        btnRun.disabled = state.submitted;
-        btnRun.textContent = '▶ Chạy thử';
-      }
     });
 
     btnCheck.addEventListener('click', async function () {
