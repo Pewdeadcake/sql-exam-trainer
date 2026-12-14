@@ -3,6 +3,7 @@
 (function () {
   const EXAM_DURATION_SEC = 45 * 60; // 45 minutes
   const PENALTY_PCTS = [0, 33.3, 66.7, 100];
+  const MAX_EXAM_SCORE = 10;
 
   const SQL_KEYWORDS = new Set([
     'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'BETWEEN', 'LIKE',
@@ -168,21 +169,26 @@
   }
 
   function updateScoreAndNav() {
-    let totalMark = 0;
+    let rawMark = 0;
     let checkedCount = 0;
-    const maxScale = state.questions.length;
+    const totalQuestions = state.questions.length;
 
     state.questions.forEach(function (q) {
       const r = state.results[q.id];
       if (r) {
         if (r.attempts > 0) checkedCount += 1;
-        totalMark += r.mark || 0;
+        rawMark += r.mark || 0;
       }
     });
 
-    totalMark = Number(totalMark.toFixed(2));
-    els.scoreDisplay.textContent = totalMark.toFixed(2) + ' / ' + maxScale.toFixed(2);
-    els.checkedProgress.textContent = 'Đã check: ' + checkedCount + ' / ' + maxScale + ' câu';
+    rawMark = Number(rawMark.toFixed(2));
+    const finalScore = Math.min(MAX_EXAM_SCORE, rawMark);
+    els.scoreDisplay.textContent = finalScore.toFixed(2) + ' / ' + MAX_EXAM_SCORE.toFixed(2);
+    els.scoreDisplay.parentElement.title = rawMark > MAX_EXAM_SCORE
+      ? 'Tổng điểm tích lũy: ' + rawMark.toFixed(2) + 'đ → chốt tối đa ' + finalScore.toFixed(2) + ' / 10.00'
+      : 'Thang điểm 10 (đúng full 10 câu = 10.00đ tối đa, làm >10 câu vẫn tối đa 10.00đ; Check sai trừ penalty 33.3%)';
+    els.checkedProgress.textContent = 'Đã check: ' + checkedCount + ' / ' + totalQuestions +
+      ' câu • Điểm hiện tại: ' + finalScore.toFixed(2) + ' / ' + MAX_EXAM_SCORE.toFixed(2);
 
     const pills = els.navPills.querySelectorAll('.nav-pill');
     pills.forEach(function (pill, idx) {
@@ -241,8 +247,9 @@
         '</tr>';
     }).join('');
 
-    totalMark = Number(totalMark.toFixed(2));
-    const scale10 = totalQuestions > 0 ? Number(((totalMark / totalQuestions) * 10).toFixed(2)) : 0;
+    const rawMark = Number(totalMark.toFixed(2));
+    const finalScore = Math.min(MAX_EXAM_SCORE, rawMark);
+    els.scoreDisplay.textContent = finalScore.toFixed(2) + ' / ' + MAX_EXAM_SCORE.toFixed(2);
 
     const topicRowsHtml = Object.keys(topicStats).map(function (t) {
       const info = topicStats[t];
@@ -263,16 +270,23 @@
     els.summaryTitle.textContent = isTimeout
       ? 'Hết thời gian 45 phút — Bài thi đã được tự động nộp!'
       : 'Kết quả bài thi SQL (Đã nộp bài)';
-    els.summarySubtitle.textContent =
-      'Hoàn thành ' + passedCount + '/' + totalQuestions + ' câu đúng • Thang điểm ' + totalQuestions +
-      ' (quy đổi thang 10: ' + scale10.toFixed(2) + '/10)';
+    els.summarySubtitle.textContent = rawMark > MAX_EXAM_SCORE
+      ? 'Hoàn thành ' + passedCount + '/' + totalQuestions + ' câu đúng • Tổng tích lũy ' +
+        rawMark.toFixed(2) + 'đ → chốt tối đa ' + finalScore.toFixed(2) + ' / 10.00'
+      : 'Hoàn thành ' + passedCount + '/' + totalQuestions + ' câu đúng • Điểm thang 10: ' +
+        finalScore.toFixed(2) + ' / 10.00 (đúng đủ 10 câu = 10.00đ tối đa)';
+
+    const capNoteHtml = rawMark > MAX_EXAM_SCORE
+      ? '<div style="font-size:11.5px;color:#166534;margin-top:2px;">Tích lũy ' + rawMark.toFixed(2) + 'đ (giới hạn max 10.00)</div>'
+      : '';
 
     els.summaryBody.innerHTML =
       '<div class="love-banner">💖 mchang của tớ giỏi lớm, tớ iu cậuuu 💖</div>' +
       '<div class="summary-kpis">' +
       '  <div class="kpi-box highlight">' +
-      '    <div class="kpi-label">Tổng điểm (Thang ' + totalQuestions + ')</div>' +
-      '    <div class="kpi-value">' + totalMark.toFixed(2) + ' / ' + totalQuestions.toFixed(2) + '</div>' +
+      '    <div class="kpi-label">Tổng điểm (Thang 10)</div>' +
+      '    <div class="kpi-value">' + finalScore.toFixed(2) + ' / 10.00</div>' +
+      capNoteHtml +
       '  </div>' +
       '  <div class="kpi-box">' +
       '    <div class="kpi-label">Tổng thời gian làm bài</div>' +
@@ -311,9 +325,13 @@
   function requestSubmitExam() {
     if (state.submitted || state.questions.length === 0) return;
     let checkedCount = 0;
+    let rawMark = 0;
     state.questions.forEach(function (q) {
       const r = state.results[q.id];
-      if (r && r.attempts > 0) checkedCount += 1;
+      if (r) {
+        if (r.attempts > 0) checkedCount += 1;
+        rawMark += r.mark || 0;
+      }
     });
 
     if (checkedCount === state.questions.length) {
@@ -321,10 +339,14 @@
       return;
     }
 
+    const finalScore = Math.min(MAX_EXAM_SCORE, Number(rawMark.toFixed(2)));
     const unchecked = state.questions.length - checkedCount;
-    els.confirmModalText.textContent =
-      'Bạn mới Check ' + checkedCount + ' / ' + state.questions.length +
-      ' câu (còn ' + unchecked + ' câu chưa Check sẽ tính 0.00 điểm). Bạn có muốn nộp bài và xem tổng điểm ngay không?';
+    els.confirmModalText.textContent = finalScore >= MAX_EXAM_SCORE
+      ? 'Bạn đã đạt tối đa ' + finalScore.toFixed(2) + ' / 10.00 điểm (đã Check ' +
+        checkedCount + ' / ' + state.questions.length + ' câu). Bạn có muốn nộp bài và xem kết quả ngay không?'
+      : 'Bạn mới Check ' + checkedCount + ' / ' + state.questions.length +
+        ' câu — điểm hiện tại ' + finalScore.toFixed(2) + ' / 10.00 (còn ' + unchecked +
+        ' câu chưa Check). Bạn có muốn nộp bài và xem tổng điểm ngay không?';
     els.confirmModal.classList.remove('hidden');
   }
 
