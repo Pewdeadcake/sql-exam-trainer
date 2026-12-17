@@ -40,6 +40,13 @@
       </div>
     </div>
 
+    <div class="mode-bar" role="tablist" aria-label="Chế độ luyện tập">
+      <div class="mode-bar-inner">
+        <button id="tab-random" class="mode-tab active" type="button" data-mode="random">🎲 Luyện đề ngẫu nhiên (3.600 câu)</button>
+        <button id="tab-mock1" class="mode-tab" type="button" data-mode="mock1">📝 Mock Test 1 (15 câu cố định)</button>
+      </div>
+    </div>
+
     <nav class="quiz-nav" aria-label="Điều hướng 15 câu hỏi">
       <div class="quiz-nav-inner">
         <span class="quiz-nav-label">Quiz navigation:</span>
@@ -68,7 +75,10 @@
           <h2 id="summary-title">Kết quả bài thi SQL</h2>
           <p id="summary-subtitle" class="summary-sub"></p>
         </div>
-        <button id="btn-summary-new" class="btn btn-primary" type="button">↻ Tạo bộ đề 15 câu mới để làm lại</button>
+        <div class="summary-actions">
+          <button id="btn-summary-new" class="btn btn-primary" type="button">↻ Tạo bộ đề 15 câu mới để làm lại</button>
+          <button id="btn-summary-switch" class="btn btn-outline hidden" type="button">🎲 Chuyển sang luyện đề ngẫu nhiên</button>
+        </div>
       </div>
       <div id="summary-body" class="summary-body"></div>
     </section>

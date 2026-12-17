@@ -29,6 +29,7 @@
 
   let sqlJsPromise = null;
   let bankPromise = null;
+  let mock1Promise = null;
   let schemaPromise = null;
   const dbPromises = {};
 
@@ -60,6 +61,52 @@
       });
     }
     return bankPromise;
+  }
+
+  function loadMockTest1() {
+    if (!mock1Promise) {
+      mock1Promise = fetch('./mock_test_1.json').then(function (res) {
+        if (!res.ok) throw new Error('Không tải được mock_test_1.json (HTTP ' + res.status + ')');
+        return res.json();
+      }).then(function (questions) {
+        const byId = {};
+        questions.forEach(function (q) {
+          byId[Number(q.id)] = q;
+        });
+        return { questions: questions, byId: byId };
+      });
+    }
+    return mock1Promise;
+  }
+
+  async function getMockTest1() {
+    const data = await loadMockTest1();
+    const formatted = (data.questions || []).map(function (q, idx) {
+      return {
+        number: idx + 1,
+        id: q.id,
+        code: q.code,
+        db_name: q.db_name,
+        topic: q.topic,
+        difficulty: q.difficulty,
+        prompt_vn: q.prompt_vn,
+        prompt_en: q.prompt_en,
+        tables_used: Array.isArray(q.tables_used) ? q.tables_used : [],
+        join_hint: q.join_hint || '',
+        key_columns: q.key_columns || '',
+        expected_preview: q.expected_preview,
+        expected_row_count: q.expected_row_count,
+        hint_vn: q.hint_vn,
+        explanation_vn: q.explanation_vn,
+        solution_sql: q.solution_sql
+      };
+    });
+    return {
+      mode: 'mock1',
+      title: 'Mock Test 1',
+      total_questions: formatted.length,
+      questions: formatted
+    };
   }
 
   function getSchemas() {
@@ -602,8 +649,19 @@
   }
 
   async function grade(questionId, userSql) {
-    const bank = await loadBank();
-    const question = bank.byId[Number(questionId)];
+    const qidNum = Number(questionId);
+    let question = null;
+    if (qidNum >= 100000) {
+      const mock1 = await loadMockTest1();
+      question = mock1.byId[qidNum];
+    } else {
+      const bank = await loadBank();
+      question = bank.byId[qidNum];
+      if (!question) {
+        const mock1 = await loadMockTest1();
+        question = mock1.byId[qidNum];
+      }
+    }
     if (!question) {
       throw new Error('Không tìm thấy câu hỏi ID ' + questionId);
     }
@@ -866,6 +924,7 @@
   global.SqlExamEngine = {
     prewarm: prewarm,
     sampleExam: sampleExam,
+    getMockTest1: getMockTest1,
     getSchemas: getSchemas,
     runReadonly: runReadonly,
     grade: grade

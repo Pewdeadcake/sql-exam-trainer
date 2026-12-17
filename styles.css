@@ -196,6 +196,53 @@ body {
   cursor: not-allowed;
 }
 
+/* Mode Switcher Bar */
+.mode-bar {
+  background: #f1f5f9;
+  border-top: 1px solid #e2e8f0;
+}
+
+.mode-bar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 6px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-tab {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.mode-tab:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.mode-tab.active {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #ffffff;
+}
+
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Quiz Navigation Strip */
 .quiz-nav {
   background: #f8fafc;

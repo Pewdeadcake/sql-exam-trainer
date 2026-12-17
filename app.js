@@ -10,16 +10,19 @@
     'IS', 'NULL', 'AS', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER',
     'ON', 'GROUP', 'BY', 'HAVING', 'ORDER', 'ASC', 'DESC', 'LIMIT', 'OFFSET',
     'UNION', 'ALL', 'DISTINCT', 'WITH', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
-    'CAST', 'EXISTS', 'CROSS', 'INTEGER', 'TEXT', 'REAL'
+    'CAST', 'EXISTS', 'CROSS', 'INTEGER', 'TEXT', 'REAL', 'OVER', 'PARTITION',
+    'ROWS', 'RANGE', 'UNBOUNDED', 'PRECEDING', 'FOLLOWING', 'CURRENT', 'ROW'
   ]);
 
   const SQL_FUNCTIONS = new Set([
     'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'COALESCE', 'IFNULL',
     'NULLIF', 'UPPER', 'LOWER', 'SUBSTR', 'LENGTH', 'INSTR', 'STRFTIME',
-    'JULIANDAY', 'DATE', 'TRIM', 'LTRIM', 'RTRIM', 'REPLACE'
+    'JULIANDAY', 'DATE', 'TRIM', 'LTRIM', 'RTRIM', 'REPLACE', 'LAG', 'LEAD',
+    'RANK', 'DENSE_RANK', 'ROW_NUMBER', 'FIRST_VALUE', 'LAST_VALUE'
   ]);
 
   const state = {
+    mode: 'random', // 'random' | 'mock1'
     questions: [],
     results: {}, // qid -> { passed, attempts, wrongChecks, mark }
     submitted: false,
@@ -29,6 +32,8 @@
   };
 
   const els = {
+    tabRandom: document.getElementById('tab-random'),
+    tabMock1: document.getElementById('tab-mock1'),
     bankInfo: document.getElementById('bank-info'),
     scoreDisplay: document.getElementById('score-display'),
     timerPill: document.getElementById('timer-pill'),
@@ -48,6 +53,7 @@
     summarySubtitle: document.getElementById('summary-subtitle'),
     summaryBody: document.getElementById('summary-body'),
     btnSummaryNew: document.getElementById('btn-summary-new'),
+    btnSummarySwitch: document.getElementById('btn-summary-switch'),
     confirmModal: document.getElementById('confirm-modal'),
     confirmModalText: document.getElementById('confirm-modal-text'),
     btnCancelSubmit: document.getElementById('btn-cancel-submit'),
@@ -267,9 +273,14 @@
     els.btnNavSubmit.disabled = true;
     els.submitBar.classList.add('hidden');
 
-    els.summaryTitle.textContent = isTimeout
-      ? 'Hết thời gian 45 phút — Bài thi đã được tự động nộp!'
-      : 'Kết quả bài thi SQL (Đã nộp bài)';
+    const isMock1 = state.mode === 'mock1';
+    els.summaryTitle.textContent = isMock1
+      ? (isTimeout
+        ? 'Hết thời gian 45 phút — Mock Test 1 đã được tự động nộp!'
+        : 'Kết quả Mock Test 1 (Đã nộp bài)')
+      : (isTimeout
+        ? 'Hết thời gian 45 phút — Bài thi đã được tự động nộp!'
+        : 'Kết quả bài thi SQL (Đã nộp bài)');
     els.summarySubtitle.textContent = rawMark > MAX_EXAM_SCORE
       ? 'Hoàn thành ' + passedCount + '/' + totalQuestions + ' câu đúng • Tổng tích lũy ' +
         rawMark.toFixed(2) + 'đ → chốt tối đa ' + finalScore.toFixed(2) + ' / 10.00'
@@ -440,6 +451,9 @@
     const joinLineHtml = q.join_hint
       ? '<li><strong>Join:</strong> <span class="join-inline">' + escapeHtml(q.join_hint) + '</span></li>'
       : '';
+    const keyColsHtml = q.key_columns
+      ? '<li><strong>Key Columns:</strong><span class="tables-inline">' + escapeHtml(q.key_columns) + '</span></li>'
+      : '';
 
     const dbBadgeClass = 'db-badge db-' + escapeHtml(q.db_name);
 
@@ -461,6 +475,7 @@
       '  <ul class="moodle-meta-list">' +
       '    <li><strong>Tables:</strong><span class="tables-inline">' + tablesInlineHtml + '</span></li>' +
       joinLineHtml +
+      keyColsHtml +
       '  </ul>' +
       '  <div class="section-heading">For example:</div>' +
       '  <table class="example-table">' +
@@ -630,32 +645,42 @@
     els.btnSubmitExam.disabled = false;
     els.btnNavSubmit.disabled = false;
     els.loadingBanner.classList.remove('hidden');
-    els.loadingBanner.textContent = 'Đang tải bộ đề 15 câu ngẫu nhiên từ ngân hàng 3.600 câu hỏi...';
+    els.loadingBanner.textContent = state.mode === 'mock1'
+      ? 'Đang tải đề Mock Test 1 (15 câu cố định • AdventureWorks SalesLT)...'
+      : 'Đang tải bộ đề 15 câu ngẫu nhiên từ ngân hàng 3.600 câu hỏi...';
     els.questionsContainer.innerHTML = '';
     els.navPills.innerHTML = '';
 
     try {
-      const data = await window.SqlExamEngine.sampleExam(selectedDb, selectedTopic);
+      const data = state.mode === 'mock1'
+        ? await window.SqlExamEngine.getMockTest1()
+        : await window.SqlExamEngine.sampleExam(selectedDb, selectedTopic);
       if (reqId !== state.examRequestSeq) return;
 
       els.questionsContainer.innerHTML = '';
       els.navPills.innerHTML = '';
       state.questions = data.questions || [];
-      const dc = data.db_counts || {};
-      els.bankInfo.textContent =
-        'Ngân hàng: ' + data.total_bank_size + ' câu (DW2019: ' + (dc.AdventureWorksDW2019 || 0) +
-        ' • adventureworks: ' + (dc.adventureworks || 0) +
-        ' • DW2020: ' + (dc.AdventureWorksDW2020 || 0) +
-        ' • JOIN: ' + (data.join_percent || 0) + '%)';
+      if (state.mode === 'mock1') {
+        els.bankInfo.textContent =
+          'Mock Test 1 • Đề cố định ' + state.questions.length +
+          ' câu (AdventureWorks SalesLT • gồm 3 câu BONUS Window Functions) • Thang điểm 10 tối đa';
+      } else {
+        const dc = data.db_counts || {};
+        els.bankInfo.textContent =
+          'Ngân hàng: ' + data.total_bank_size + ' câu (DW2019: ' + (dc.AdventureWorksDW2019 || 0) +
+          ' • adventureworks: ' + (dc.adventureworks || 0) +
+          ' • DW2020: ' + (dc.AdventureWorksDW2020 || 0) +
+          ' • JOIN: ' + (data.join_percent || 0) + '%)';
 
-      if (els.topicSelect.options.length <= 2 && Array.isArray(data.topics)) {
-        data.topics.forEach(function (t) {
-          const opt = document.createElement('option');
-          opt.value = t;
-          opt.textContent = 'Chủ đề: ' + t;
-          els.topicSelect.appendChild(opt);
-        });
-        els.topicSelect.value = selectedTopic;
+        if (els.topicSelect.options.length <= 2 && Array.isArray(data.topics)) {
+          data.topics.forEach(function (t) {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = 'Chủ đề: ' + t;
+            els.topicSelect.appendChild(opt);
+          });
+          els.topicSelect.value = selectedTopic;
+        }
       }
 
       state.questions.forEach(function (q) {
@@ -688,6 +713,35 @@
     }
   }
 
+  function setMode(newMode) {
+    if (newMode !== 'random' && newMode !== 'mock1') return;
+    state.mode = newMode;
+    const isMock1 = newMode === 'mock1';
+
+    els.tabRandom.classList.toggle('active', !isMock1);
+    els.tabMock1.classList.toggle('active', isMock1);
+    els.dbSelect.classList.toggle('hidden', isMock1);
+    els.topicSelect.classList.toggle('hidden', isMock1);
+    els.btnNewExam.textContent = isMock1 ? '↻ Làm lại Mock Test 1' : '↻ Đề mới (15 câu)';
+    els.btnSummaryNew.textContent = isMock1 ? '↻ Làm lại cả đề Mock Test 1' : '↻ Tạo bộ đề 15 câu mới để làm lại';
+    if (els.btnSummarySwitch) {
+      els.btnSummarySwitch.classList.toggle('hidden', !isMock1);
+    }
+    loadExam();
+  }
+
+  els.tabRandom.addEventListener('click', function () {
+    setMode('random');
+  });
+  els.tabMock1.addEventListener('click', function () {
+    setMode('mock1');
+  });
+  if (els.btnSummarySwitch) {
+    els.btnSummarySwitch.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setMode('random');
+    });
+  }
   els.btnNewExam.addEventListener('click', loadExam);
   els.btnSummaryNew.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
